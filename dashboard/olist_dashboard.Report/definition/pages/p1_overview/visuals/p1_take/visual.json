@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p1_take",
+  "position": {
+    "x": 20,
+    "y": 628,
+    "z": 0,
+    "height": 82,
+    "width": 1240,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "KEY TAKEAWAYS",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#F59E0B",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Sales grew through 2017 and peaked in Nov-2017 (7,289 orders, 988k revenue, Black Friday). In 2018 they flatten at 6,000-7,000 orders a month.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#E2E8F0"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Average order value stays between 125 and 150, so the growth came from more orders and not from bigger baskets.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#E2E8F0"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Credit card is the most used payment type, and most reviews are 5 stars, with a small group of 1-star reviews.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#E2E8F0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

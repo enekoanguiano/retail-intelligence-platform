@@ -1,0 +1,84 @@
+table CustomerPurchases
+	lineageTag: dca3f997-64ce-5994-9497-02f979d75cdb
+
+	measure 'Active Customers' = DISTINCTCOUNT(CustomerPurchases[customer_unique_id])
+		formatString: #,0
+		lineageTag: 8c742b3b-0625-5dd1-9f15-c0ee46ff22b5
+
+	measure 'Cohort Size' = CALCULATE(DISTINCTCOUNT(CustomerPurchases[customer_unique_id]), CustomerPurchases[months_since_first] = 0, ALLEXCEPT(CustomerPurchases, CustomerPurchases[cohort]))
+		formatString: #,0
+		lineageTag: 8759c1fd-1166-5542-a7b8-8a33734d43fe
+
+	measure 'Cohort Return %' = IF(MAX(CustomerPurchases[months_since_first]) = 0, BLANK(), DIVIDE([Active Customers], [Cohort Size]))
+		formatString: 0.00%
+		lineageTag: 6b4f49c5-4532-5f72-9697-d23eb0ae260b
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 5cb1e02a-3e14-5959-9a3d-2b08dd23e5f8
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column customer_state
+		dataType: string
+		lineageTag: 096ec08c-8235-51f6-9b41-c73f350ac5a7
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column order_id
+		dataType: string
+		lineageTag: 58f90b5a-9b49-5963-8570-674496521b76
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f18a2579-5b93-55a9-81e3-7d3805bf42c4
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column value
+		dataType: double
+		lineageTag: e095d6e8-9f57-5fa7-9408-149fd7077063
+		summarizeBy: none
+		sourceColumn: value
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 25836687-cc8f-5d80-8e64-118fcc2cf46a
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cohort
+		dataType: string
+		lineageTag: 68a9ebdc-7995-52cd-ba9f-ebe3077edfb8
+		summarizeBy: none
+		sourceColumn: cohort
+
+	column months_since_first
+		dataType: int64
+		lineageTag: f6b7644b-4636-53cd-9b58-eaa1a6e7e39d
+		summarizeBy: none
+		sourceColumn: months_since_first
+
+	partition CustomerPurchases = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database("localhost:3306", "olist", [ReturnSingleDatabase = true]),
+					Data = Source{[Schema = "olist", Item = "v_customer_orders"]}[Data],
+					Typed = Table.TransformColumnTypes(Data, {{"order_purchase_timestamp", type datetime}, {"value", type number}}),
+					First = Table.Group(Typed, {"customer_unique_id"}, {{"first_order", each List.Min([order_purchase_timestamp]), type datetime}}),
+					Joined = Table.NestedJoin(Typed, {"customer_unique_id"}, First, {"customer_unique_id"}, "f", JoinKind.LeftOuter),
+					Expanded = Table.ExpandTableColumn(Joined, "f", {"first_order"}),
+					WithDate = Table.AddColumn(Expanded, "order_date", each Date.From([order_purchase_timestamp]), type date),
+					WithCohort = Table.AddColumn(WithDate, "cohort", each Date.ToText(Date.From([first_order]), "yyyy-MM"), type text),
+					WithMonths = Table.AddColumn(WithCohort, "months_since_first", each (Date.Year([order_date]) - Date.Year([first_order])) * 12 + (Date.Month([order_date]) - Date.Month([first_order])), Int64.Type),
+					Result = Table.RemoveColumns(WithMonths, {"first_order"})
+				in
+					Result
+

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p3_take",
+  "position": {
+    "x": 20,
+    "y": 628,
+    "z": 0,
+    "height": 82,
+    "width": 1240,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "KEY TAKEAWAYS",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#F59E0B",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  The top 10 categories make about 62% of revenue: health_beauty (9.3%), watches_gifts (8.8%) and bed_bath_table (7.7%) lead.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#E2E8F0"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  No seller dominates: the biggest one earns 1.7% of revenue and the top 10 together about 13%. Nine of them are in SP.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#E2E8F0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

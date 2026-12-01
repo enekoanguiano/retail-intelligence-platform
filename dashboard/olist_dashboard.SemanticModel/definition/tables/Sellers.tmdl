@@ -1,0 +1,59 @@
+table Sellers
+	lineageTag: 26555255-f45e-5435-9b6f-ae8c6e664e0a
+
+	measure 'Seller Revenue' = SUM(Sellers[revenue])
+		formatString: #,0
+		lineageTag: c3fe561e-799a-53b7-82bb-575b646fc047
+
+	measure 'Top 10 Seller Revenue' = VAR r = RANKX(ALLSELECTED(Sellers[seller_id]), [Seller Revenue], , DESC, Dense) RETURN IF(r <= 10, [Seller Revenue])
+		formatString: #,0
+		lineageTag: 2c90d7f3-5112-5ae9-a0b5-f20b288c52f7
+
+	measure 'Seller Count' = DISTINCTCOUNT(Sellers[seller_id])
+		formatString: #,0
+		lineageTag: bb089b1a-0be2-5f76-9962-0eca247ced96
+
+	measure 'Top 10 Sellers Share' = VAR top10 = TOPN(10, ALLSELECTED(Sellers[seller_id]), [Seller Revenue], DESC) RETURN DIVIDE(SUMX(top10, [Seller Revenue]), CALCULATE([Seller Revenue], ALLSELECTED(Sellers)))
+		formatString: 0.0%
+		lineageTag: cdb05571-bf29-5440-946b-433af1a5dbf4
+
+	column seller_id
+		dataType: string
+		lineageTag: c74de027-26b7-5c2f-83fb-67d54b736e56
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column seller_state
+		dataType: string
+		lineageTag: 8b60772a-d0c0-5b34-acab-2e961c74f368
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	column n_orders
+		dataType: int64
+		lineageTag: c31c3306-18cd-5fe5-8b6f-63860d760402
+		summarizeBy: none
+		sourceColumn: n_orders
+
+	column items_sold
+		dataType: int64
+		lineageTag: 452cbc42-4a25-53ca-b5a0-8a008fee5fcf
+		summarizeBy: none
+		sourceColumn: items_sold
+
+	column revenue
+		dataType: double
+		lineageTag: 21d9de21-7977-5e54-a67e-f74c80b3b8d5
+		summarizeBy: none
+		sourceColumn: revenue
+
+	partition Sellers = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database("localhost:3306", "olist", [ReturnSingleDatabase = true]),
+					Data = Source{[Schema = "olist", Item = "v_seller_performance"]}[Data],
+					Result = Table.TransformColumnTypes(Data, {{"n_orders", Int64.Type}, {"items_sold", Int64.Type}, {"revenue", type number}})
+				in
+					Result
+

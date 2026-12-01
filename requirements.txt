@@ -113,3 +113,6 @@ webcolors==25.10.0
 webencodings==0.6.1
 websocket-client==1.9.2
 widgetsnbextension==4.0
+patsy==1.0.3
+scipy==1.17.1
+statsmodels==0.15.0

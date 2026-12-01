@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "p4_take",
+  "position": {
+    "x": 20,
+    "y": 628,
+    "z": 0,
+    "height": 82,
+    "width": 1240,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "KEY TAKEAWAYS",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#F59E0B",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Deliveries take 12.5 days on average against 24.4 days promised. Sao Paulo has a median of 7 days, while AL, PA and MA take 19 to 22.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#E2E8F0"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  8.1% of orders arrive late. Late orders average 2.57 stars against 4.29 for on-time ones, a large effect (Cliff's delta -0.55).",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#E2E8F0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,75 @@
+table OrderLines
+	lineageTag: e24b2840-25f4-5326-9a13-236237397a7a
+
+	measure 'Category Revenue' = SUM(OrderLines[price])
+		formatString: #,0
+		lineageTag: c79dc18a-46a5-5f35-9664-9896a227ed71
+
+	measure 'Category Units' = COUNTROWS(OrderLines)
+		formatString: #,0
+		lineageTag: ba06dccf-501a-5f08-b999-1ac0837e1a8d
+
+	measure 'Top 10 Category Revenue' = VAR r = RANKX(ALLSELECTED(OrderLines[category]), [Category Revenue], , DESC, Dense) RETURN IF(r <= 10, [Category Revenue])
+		formatString: #,0
+		lineageTag: 2d146923-dfa8-5959-bc01-c1d0154700d8
+
+	measure 'Avg Item Price' = DIVIDE([Category Revenue], [Category Units])
+		formatString: #,0.0
+		lineageTag: 3b477e17-cd0d-5ee3-9009-61d62b960344
+
+	measure 'Category Count' = DISTINCTCOUNT(OrderLines[category])
+		formatString: #,0
+		lineageTag: 33702475-26bf-5e45-9c3d-dabb5a84f760
+
+	column order_id
+		dataType: string
+		lineageTag: 1a4cc1af-cf29-51ce-a39f-818c11befde8
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		dataType: int64
+		lineageTag: f65d7077-4348-51de-942e-7b3d92ff5a7b
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column product_id
+		dataType: string
+		lineageTag: 00fb7307-05ae-51cb-a8b3-265548385866
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column seller_id
+		dataType: string
+		lineageTag: a535abdb-30ce-5e0a-8655-bb5ca77e30be
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column price
+		dataType: double
+		lineageTag: 095c6d44-dee1-594a-ac2c-3608077492d1
+		summarizeBy: none
+		sourceColumn: price
+
+	column freight_value
+		dataType: double
+		lineageTag: 1b1c89b0-ad1d-55aa-bffe-b8fc1b3630c0
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	column category
+		dataType: string
+		lineageTag: 9d4aa6a0-84d2-5019-bbd3-954b30f0aaf0
+		summarizeBy: none
+		sourceColumn: category
+
+	partition OrderLines = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database("localhost:3306", "olist", [ReturnSingleDatabase = true]),
+					Data = Source{[Schema = "olist", Item = "v_order_lines"]}[Data],
+					Result = Table.TransformColumnTypes(Data, {{"order_item_id", Int64.Type}, {"price", type number}, {"freight_value", type number}})
+				in
+					Result
+

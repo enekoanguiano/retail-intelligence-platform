@@ -1,0 +1,151 @@
+table Orders
+	lineageTag: ccca388e-a845-5e19-8b6d-1be88ffb36e0
+
+	measure Revenue = SUM(Orders[items_value])
+		formatString: #,0
+		lineageTag: 98e3085a-f92c-5e37-b46e-4cf8eaf4dfdc
+
+	measure 'Order Count' = COUNTROWS(Orders)
+		formatString: #,0
+		lineageTag: c859be3d-5d7a-5fd6-b840-db83460228e8
+
+	measure AOV = DIVIDE([Revenue], [Order Count])
+		formatString: #,0.0
+		lineageTag: 0441caf3-48ff-5736-80eb-9418bebbdff0
+
+	measure 'Prior Month Revenue' = CALCULATE([Revenue], DATEADD(Dates[Date], -1, MONTH))
+		formatString: #,0
+		lineageTag: fc9923ee-26fe-595b-a54c-18ac92f54f57
+
+	measure 'MoM Growth %' = DIVIDE([Revenue] - [Prior Month Revenue], [Prior Month Revenue])
+		formatString: 0.0%
+		lineageTag: e4b66903-fd3f-5bb1-a03f-539bcd23136f
+
+	measure 'Revenue YTD' = TOTALYTD([Revenue], Dates[Date])
+		formatString: #,0
+		lineageTag: 1f0c3cad-b422-59a1-be82-e1ba49f8e767
+
+	measure Freight = SUM(Orders[freight_value])
+		formatString: #,0
+		lineageTag: bf09a533-e3f5-53d0-a149-2eabfda3fae7
+
+	measure 'Freight % of Revenue' = DIVIDE([Freight], [Revenue])
+		formatString: 0.0%
+		lineageTag: e3094851-f6ca-5c17-80c5-4781839d00d2
+
+	measure 'Late Rate' = DIVIDE(CALCULATE(COUNTROWS(Orders), Orders[is_late] = 1), COUNTROWS(Orders))
+		formatString: 0.0%
+		lineageTag: b0ad33e7-508f-5a64-9ad8-9cba644a5141
+
+	measure 'Avg Delivery Days' = AVERAGE(Orders[days_to_deliver])
+		formatString: 0.0
+		lineageTag: dc9d0b09-9599-551b-b79d-18e4e2df68e3
+
+	measure 'Avg Review' = AVERAGE(Orders[review_score])
+		formatString: 0.00
+		lineageTag: 1284d542-28c9-5b45-85b6-6534b61ebc1f
+
+	measure 'Late Orders' = CALCULATE(COUNTROWS(Orders), Orders[is_late] = 1)
+		formatString: #,0
+		lineageTag: be4b8cb6-ec82-5557-8b62-103454a5b9ef
+
+	column order_id
+		dataType: string
+		lineageTag: ecf61f07-729e-57c8-9a26-befb60128a4d
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bb32eae1-e255-569d-a43c-166679799287
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column days_to_deliver
+		dataType: int64
+		lineageTag: 2d3a5bee-1c30-5c72-aa8e-409c26606bed
+		summarizeBy: none
+		sourceColumn: days_to_deliver
+
+	column days_late
+		dataType: int64
+		lineageTag: 6fd4dd38-61e4-5dbe-a51e-70890a1e77ac
+		summarizeBy: none
+		sourceColumn: days_late
+
+	column delay_bucket
+		dataType: string
+		lineageTag: 88e0b2c6-318a-5aa9-b12f-849a4eaeebb6
+		summarizeBy: none
+		sourceColumn: delay_bucket
+
+	column is_late
+		dataType: int64
+		lineageTag: 90955cca-16e2-5211-9ba3-bc82041a9f1d
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column items_value
+		dataType: double
+		lineageTag: 78fcea9d-f540-51b3-b6f3-3be7c4377415
+		summarizeBy: none
+		sourceColumn: items_value
+
+	column freight_value
+		dataType: double
+		lineageTag: 69051bbe-6dd5-5ae3-993a-2f75c9fab0a5
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	column review_score
+		dataType: int64
+		lineageTag: 5bce602e-8083-5524-996e-41c61ae269cb
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column payment_value
+		dataType: double
+		lineageTag: 7d9cc099-54c4-5b74-83c5-ab1b361a2bcc
+		summarizeBy: none
+		sourceColumn: payment_value
+
+	column n_methods
+		dataType: int64
+		lineageTag: 7aef13d3-d6e2-5df9-af85-765d0dad9849
+		summarizeBy: none
+		sourceColumn: n_methods
+
+	column payment_type
+		dataType: string
+		lineageTag: e07f5be1-cb8c-5392-8e72-b703eb41264f
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	column customer_state
+		dataType: string
+		lineageTag: cad5b5de-c494-54ec-b455-9640661416fa
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6c935ceb-9876-584b-acad-c34ea86358bf
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database("localhost:3306", "olist", [ReturnSingleDatabase = true]),
+					Data = Source{[Schema = "olist", Item = "v_order_analysis"]}[Data],
+					LateFlag = Table.TransformColumns(Data, {{"is_late", each if _ = null then 0 else Number.From(_), Int64.Type}}),
+					Typed = Table.TransformColumnTypes(LateFlag, {{"order_purchase_timestamp", type datetime}, {"days_to_deliver", Int64.Type}, {"days_late", Int64.Type}, {"items_value", type number}, {"freight_value", type number}, {"review_score", Int64.Type}, {"payment_value", type number}, {"n_methods", Int64.Type}}),
+					Result = Table.AddColumn(Typed, "order_date", each Date.From([order_purchase_timestamp]), type date)
+				in
+					Result
+

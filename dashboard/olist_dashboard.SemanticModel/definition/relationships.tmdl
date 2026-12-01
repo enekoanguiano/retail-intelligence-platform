@@ -1,0 +1,12 @@
+relationship 1085a7de-0093-5f3f-a348-73f6c8f3cb1a
+	fromColumn: Orders.order_date
+	toColumn: Dates.Date
+
+relationship ae62c662-7869-5acb-b911-c8ad35daae25
+	fromColumn: CustomerPurchases.order_date
+	toColumn: Dates.Date
+
+relationship 58d21ccb-1c7d-5f88-8abf-a8ca69ebc70a
+	fromColumn: OrderLines.order_id
+	toColumn: Orders.order_id
+

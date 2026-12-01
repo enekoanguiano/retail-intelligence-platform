@@ -1,0 +1,82 @@
+table CustomerSummary
+	lineageTag: 4cac378e-98a2-56fe-ade0-212b274d1917
+
+	measure 'Unique Customers' = DISTINCTCOUNT(CustomerSummary[customer_unique_id])
+		formatString: #,0
+		lineageTag: 16977c09-8cf1-531f-ba9f-8f4c173a2d99
+
+	measure 'Repeat Customers' = CALCULATE(DISTINCTCOUNT(CustomerSummary[customer_unique_id]), CustomerSummary[n_orders] >= 2)
+		formatString: #,0
+		lineageTag: 582da08a-455e-5152-b625-79dab1306ed1
+
+	measure 'Repeat Rate %' = DIVIDE([Repeat Customers], [Unique Customers])
+		formatString: 0.0%
+		lineageTag: 085212f5-f99e-5acc-9fa9-9c2b6fc96c5c
+
+	measure 'Customer Revenue' = SUM(CustomerSummary[revenue])
+		formatString: #,0
+		lineageTag: 5949126a-6608-5f01-b569-080c07c96641
+
+	measure 'Revenue per Customer' = DIVIDE([Customer Revenue], [Unique Customers])
+		formatString: #,0.0
+		lineageTag: b257a976-9757-5c8a-9637-84168277d9dd
+
+	measure 'Customer Share %' = DIVIDE([Unique Customers], CALCULATE([Unique Customers], ALL(CustomerSummary[segment])))
+		formatString: 0.0%
+		lineageTag: e7afcc70-f1b6-5848-bd3d-df18bb35098d
+
+	measure 'Revenue Share %' = DIVIDE([Customer Revenue], CALCULATE([Customer Revenue], ALL(CustomerSummary[segment])))
+		formatString: 0.0%
+		lineageTag: 87953ab3-8e4e-58f3-8278-4c4721cd296a
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: ed2437cf-86cc-51df-9e14-6e602dc34d1d
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column n_orders
+		dataType: int64
+		lineageTag: 4a2c3f10-c9db-5d0b-a887-9e85ebf82d8b
+		summarizeBy: none
+		sourceColumn: n_orders
+
+	column revenue
+		dataType: double
+		lineageTag: 1e18df60-e762-5d6f-9ca0-25a30bae0469
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column first_order
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e8b4b610-4423-5882-ba3b-fc80903bd0d6
+		summarizeBy: none
+		sourceColumn: first_order
+
+	column last_order
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6bffbe95-d5a3-50a1-8d30-c1961844453a
+		summarizeBy: none
+		sourceColumn: last_order
+
+	column segment
+		dataType: string
+		lineageTag: 4ff6c094-b082-53e9-87bf-490d5a1e22f5
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition CustomerSummary = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database("localhost:3306", "olist", [ReturnSingleDatabase = true]),
+					Data = Source{[Schema = "olist", Item = "v_customer_summary"]}[Data],
+					Typed = Table.TransformColumnTypes(Data, {{"n_orders", Int64.Type}, {"revenue", type number}, {"first_order", type datetime}, {"last_order", type datetime}}),
+					Sorted = List.Sort(Table.Column(Typed, "revenue")),
+					P60 = Sorted{Number.RoundDown(0.6 * (List.Count(Sorted) - 1))},
+					Result = Table.AddColumn(Typed, "segment", each if [n_orders] >= 2 then "Repeat customers" else if [revenue] >= P60 then "Big one-time spenders" else "Small one-time customers", type text)
+				in
+					Result
+
