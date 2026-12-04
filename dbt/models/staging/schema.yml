@@ -1,0 +1,60 @@
+version: 2
+models:
+  - name: stg_orders
+    description: "Un pedido por fila, con las fechas tipadas."
+    columns:
+      - name: order_id
+        description: "Identificador del pedido."
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_status
+        description: "Estado del pedido."
+        tests:
+          - accepted_values:
+              values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
+  - name: stg_customers
+    description: "Clientes (un customer_id por pedido)."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+  - name: stg_products
+    description: "Productos; sin categoría = unknown."
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+  - name: stg_sellers
+    description: "Vendedores."
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+  - name: stg_order_items
+    description: "Líneas de pedido."
+    columns:
+      - name: order_id
+        tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        tests:
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+      - name: seller_id
+        tests:
+          - relationships:
+              to: ref('stg_sellers')
+              field: seller_id
+  - name: stg_order_payments
+    description: "Pagos de cada pedido."
+  - name: stg_order_reviews
+    description: "Reseñas originales, con repetidas."
+  - name: stg_geolocation
+    description: "Coordenadas sin filas duplicadas."
+  - name: stg_category_translation
+    description: "Traducción de categorías, con las tres añadidas."

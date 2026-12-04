@@ -1,0 +1,11 @@
+olist:
+  target: dev
+  outputs:
+    dev:
+      type: mysql
+      server: "{{ env_var('MYSQL_HOST') }}"
+      port: "{{ env_var('MYSQL_PORT') | as_number }}"
+      username: "{{ env_var('MYSQL_USER') }}"
+      password: "{{ env_var('MYSQL_PASSWORD') }}"
+      schema: olist_analytics
+      threads: 2

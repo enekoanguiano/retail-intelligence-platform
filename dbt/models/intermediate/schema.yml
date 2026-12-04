@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: int_order_reviews_latest
+    description: "La reseña más reciente de cada pedido."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+  - name: int_geolocation
+    description: "Una fila por código postal."
+    columns:
+      - name: zip_code_prefix
+        tests: [unique, not_null]
+  - name: int_delivered_orders
+    description: "Pedidos entregados, con días de entrega y retraso."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]

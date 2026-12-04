@@ -7,3 +7,9 @@ data/processed/
 *.pyc
 .DS_Store
 .vscode/
+.venv-dbt/
+logs/
+dbt/target/
+dbt/logs/
+
+dbt/.user.yml
